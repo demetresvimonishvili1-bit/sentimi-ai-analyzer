@@ -1,6 +1,6 @@
-# [Project name]
+# სენტიმი AI (Sentimi AI)
 
-_Replace the heading above with the project's name, and this line with one sentence describing what this app does for users._
+A Georgian-language B2B SaaS dashboard for AI-powered customer review sentiment analysis — helping businesses automatically classify reviews and generate professional replies.
 
 ## Run & Operate
 
@@ -22,15 +22,27 @@ _Replace the heading above with the project's name, and this line with one sente
 
 ## Where things live
 
-_Populate as you build — short repo map plus pointers to the source-of-truth file for DB schema, API contracts, theme files, etc._
+- Frontend: `artifacts/sentimi/src/` — React + Vite app (Georgian UI)
+- API routes: `artifacts/api-server/src/routes/reviews.ts` + `dashboard.ts`
+- Sentiment engine: `artifacts/api-server/src/lib/sentiment.ts`
+- DB schema: `lib/db/src/schema/reviews.ts`
+- API contract: `lib/api-spec/openapi.yaml`
+- Theme: `artifacts/sentimi/src/index.css`
 
 ## Architecture decisions
 
-_Populate as you build — non-obvious choices a reader couldn't infer from the code (3-5 bullets)._
+- Sentiment analysis is rule-based (keyword matching, Georgian + English) — no external AI dependency required
+- Auth is MVP client-side only (any email/password works, state in React context)
+- Reviews are persisted to PostgreSQL; dashboard stats are computed live from DB aggregates
+- All UI text is in Georgian (ka); Noto Sans Georgian + Inter fonts
 
 ## Product
 
-_Describe the high-level user-facing capabilities of this app once they exist._
+- Login → dark premium auth screen
+- Dashboard → KPI cards (total reviews, AI efficiency, automation %) + sentiment distribution bars
+- AI Analyzer → paste review, pick tone, get instant sentiment classification + suggested reply, save to history
+- History & Logs → full table of all processed reviews with delete
+- Pricing → 3 tiers (Standard $29, Business $79, Enterprise $149)
 
 ## User preferences
 

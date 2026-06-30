@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: სენტიმი AI - Review Sentiment Analysis API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: reviews
+    description: Review management
+  - name: dashboard
+    description: Dashboard statistics
 paths:
   /healthz:
     get:
@@ -24,6 +28,92 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /reviews/analyze:
+    post:
+      operationId: analyzeReview
+      tags: [reviews]
+      summary: Analyze a review and generate AI reply
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeInput"
+      responses:
+        "200":
+          description: Analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request
+
+  /reviews:
+    get:
+      operationId: listReviews
+      tags: [reviews]
+      summary: List all saved reviews
+      responses:
+        "200":
+          description: List of reviews
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Review"
+    post:
+      operationId: saveReview
+      tags: [reviews]
+      summary: Save a reviewed analysis to history
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewInput"
+      responses:
+        "201":
+          description: Saved review
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Review"
+        "400":
+          description: Bad request
+
+  /reviews/{id}:
+    delete:
+      operationId: deleteReview
+      tags: [reviews]
+      summary: Delete a review from history
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted
+        "404":
+          description: Not found
+
+  /dashboard/stats:
+    get:
+      operationId: getDashboardStats
+      tags: [dashboard]
+      summary: Get dashboard KPI statistics
+      responses:
+        "200":
+          description: Dashboard statistics
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardStats"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +124,95 @@ components:
       required:
         - status
 
+    AnalyzeInput:
+      type: object
+      required: [text, tone]
+      properties:
+        text:
+          type: string
+          minLength: 1
+        tone:
+          type: string
+          enum: [diplomatic, empathetic, friendly]
+
+    AnalysisResult:
+      type: object
+      required: [sentiment, sentimentLabel, confidence, reply]
+      properties:
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        sentimentLabel:
+          type: string
+        confidence:
+          type: number
+        reply:
+          type: string
+        keywords:
+          type: array
+          items:
+            type: string
+
+    Review:
+      type: object
+      required: [id, text, sentiment, sentimentLabel, reply, tone, createdAt]
+      properties:
+        id:
+          type: integer
+        text:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        sentimentLabel:
+          type: string
+        reply:
+          type: string
+        tone:
+          type: string
+        confidence:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+
+    ReviewInput:
+      type: object
+      required: [text, sentiment, sentimentLabel, reply, tone]
+      properties:
+        text:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, neutral, negative]
+        sentimentLabel:
+          type: string
+        reply:
+          type: string
+        tone:
+          type: string
+        confidence:
+          type: number
+
+    DashboardStats:
+      type: object
+      required: [totalReviews, positiveCount, neutralCount, negativeCount, positivePct, neutralPct, negativePct, automatedPct, efficiencyPct]
+      properties:
+        totalReviews:
+          type: integer
+        positiveCount:
+          type: integer
+        neutralCount:
+          type: integer
+        negativeCount:
+          type: integer
+        positivePct:
+          type: number
+        neutralPct:
+          type: number
+        negativePct:
+          type: number
+        automatedPct:
+          type: number
+        efficiencyPct:
+          type: number
